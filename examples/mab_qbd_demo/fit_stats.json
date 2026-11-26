@@ -1,0 +1,14 @@
+{
+  "response": "HMW_pct",
+  "r2": 0.999707,
+  "adj_r2": 0.999179,
+  "pred_r2": 0.996334,
+  "rmse": 0.030223,
+  "lof_pvalue": 0.355789,
+  "optimum_real": {
+    "pH": 5.9317,
+    "NaCl": 52.0908,
+    "PS80": 0.0684
+  },
+  "predicted_optimum": 0.794919
+}
