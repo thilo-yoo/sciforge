@@ -1,7 +1,11 @@
 #set page(paper: "a4", margin: (x: 1.8cm, y: 2.0cm))
 #set text(font: ("Apple SD Gothic Neo", "Helvetica Neue", "Arial"), size: 10pt)
 
-= QbD Response Surface Optimization: High-Concentration mAb Aggregation (%HMW)
+= QbD Response Surface Optimization on a Synthetic mAb Aggregation (%HMW) Data Set
+
+#block(fill: rgb("#fff4e5"), inset: 8pt, radius: 3pt, width: 100%)[
+  *Data provenance.* Synthetic data. The %HMW response is generated inside `sciforge.cli.cmd_demo` from a hard-coded quadratic surface plus N(0, 0.045) noise (numpy seed 42). It is not a laboratory measurement and must not be cited as an experimental result.
+]
 
 == 1. Executive Summary & Optimal Design Space
 - *Response Variable*: `HMW_pct`
@@ -19,7 +23,7 @@
   [PS80], [-0.7485], [0.0107], [-70.05], [0.0000], [7.95],
   [pH*NaCl], [0.5573], [0.0151], [36.88], [0.0000], [6.56],
   [pH*PS80], [-0.0123], [0.0151], [-0.81], [0.4527], [0.34],
-  [NaCl*PS80], [-0.3017], [0.0151], [-19.97], [0.0000], [5.24],
+  [NaCl*PS80], [-0.3018], [0.0151], [-19.97], [0.0000], [5.24],
   [pH^2], [0.9191], [0.0157], [58.44], [0.0000], [7.56],
   [NaCl^2], [0.4367], [0.0157], [27.76], [0.0000], [5.95],
   [PS80^2], [0.6472], [0.0157], [41.15], [0.0000], [6.80],

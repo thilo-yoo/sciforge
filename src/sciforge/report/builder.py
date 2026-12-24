@@ -31,7 +31,15 @@ def generate_rsm_reports(
     factors: List[FactorSpec],
     out_dir: str,
     title: str = "QbD Response Surface Optimization Report",
+    data_provenance: Optional[str] = None,
 ) -> dict:
+    """Write a Markdown and a Typst report for ``result``.
+
+    ``data_provenance`` states where the response values came from (measurement,
+    simulation, literature calibration, synthetic). It is printed directly under
+    the title. Pass it whenever the data are not direct measurements; a report
+    that does not say where its numbers come from should not leave the machine.
+    """
     os.makedirs(out_dir, exist_ok=True)
     opt_str = ", ".join(f"{k} = {v:.3f}" for k, v in result.stationary_point_real.items())
 
@@ -40,6 +48,10 @@ def generate_rsm_reports(
     md_lines = [
         f"# {title}",
         "",
+    ]
+    if data_provenance:
+        md_lines += [f"> **Data provenance.** {data_provenance}", ""]
+    md_lines += [
         "## 1. Model Fit Summary",
         f"- **Target Response**: `{result.response_name}`",
         f"- **$R^2$**: `{result.r2:.4f}` | **Adjusted $R^2$**: `{result.adj_r2:.4f}` | **Predicted $R^2$**: `{result.pred_r2:.4f}`",

@@ -1,4 +1,6 @@
-# QbD Response Surface Optimization: High-Concentration mAb Aggregation (%HMW)
+# QbD Response Surface Optimization on a Synthetic mAb Aggregation (%HMW) Data Set
+
+> **Data provenance.** Synthetic data. The %HMW response is generated inside `sciforge.cli.cmd_demo` from a hard-coded quadratic surface plus N(0, 0.045) noise (numpy seed 42). It is not a laboratory measurement and must not be cited as an experimental result.
 
 ## 1. Model Fit Summary
 - **Target Response**: `HMW_pct`
@@ -15,7 +17,7 @@
 | PS80 | -0.7485 | 0.0107 | -70.0514 | 0.0000 | 7.9497 |
 | pH*NaCl | 0.5573 | 0.0151 | 36.8761 | 0.0000 | 6.5588 |
 | pH*PS80 | -0.0123 | 0.0151 | -0.8140 | 0.4527 | 0.3442 |
-| NaCl*PS80 | -0.3017 | 0.0151 | -19.9684 | 0.0000 | 5.2350 |
+| NaCl*PS80 | -0.3018 | 0.0151 | -19.9684 | 0.0000 | 5.2350 |
 | pH^2 | 0.9191 | 0.0157 | 58.4387 | 0.0000 | 7.5566 |
 | NaCl^2 | 0.4367 | 0.0157 | 27.7650 | 0.0000 | 5.9452 |
 | PS80^2 | 0.6472 | 0.0157 | 41.1516 | 0.0000 | 6.7964 |

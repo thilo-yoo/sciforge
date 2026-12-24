@@ -29,9 +29,11 @@ class OpportunityItem:
 
 
 def _fetch_text(url: str, timeout: int = 10) -> str:
+    # Certificate verification stays on. An earlier revision disabled hostname
+    # checking and accepted any certificate to work around a local trust-store
+    # problem; that turns every fetch into an unauthenticated one and is not an
+    # acceptable trade for scraping a public notice board.
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (SciForge-Radar/0.2)"})
     with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
         return resp.read().decode("utf-8", errors="ignore")

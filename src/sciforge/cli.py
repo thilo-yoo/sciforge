@@ -22,11 +22,58 @@ from sciforge.hwp import inspect_hwp5_paragraphs
 from sciforge.radar import scan_ssu_scatch, export_radar_markdown
 
 
+DEMO_PROVENANCE_SHORT = (
+    "Synthetic data. The %HMW response is generated inside `sciforge.cli.cmd_demo` "
+    "from a hard-coded quadratic surface plus N(0, 0.045) noise (numpy seed 42). "
+    "It is not a laboratory measurement and must not be cited as an experimental result."
+)
+
+DEMO_PROVENANCE_LONG = """# Data provenance - `sciforge demo`
+
+## What this data set is
+The response column `HMW_pct` in `mab_qbd_bbd_15runs.csv` is **synthetic**. It is
+generated in `src/sciforge/cli.py` (`cmd_demo`) by evaluating a hard-coded
+second-order polynomial in the three coded factors and adding Gaussian noise:
+
+    hmw = 1.12 + 0.45*x1 + 0.62*x2 - 0.78*x3
+          + 0.54*(x1*x2) - 0.31*(x2*x3)
+          + 0.95*x1**2 + 0.42*x2**2 + 0.68*x3**2
+          + N(0, 0.045)          # numpy default_rng(42)
+
+The factor settings themselves (the 15-run Box-Behnken matrix) are real in the
+sense that `generate_bbd` produces a standard BBD; only the measured response is
+invented.
+
+## What it is for
+Verifying that the DoE matrix generator, the RSM/ANOVA solver, the figure suite
+and the report writer run end to end and return self-consistent numbers. Because
+the true coefficients are known, the demo doubles as a regression check: the
+fitted estimates should recover them to within the injected noise.
+
+## What it is NOT
+- Not a wet-lab result. No protein, no SEC-HPLC, no instrument.
+- Not the author's coursework/Co-op QbD study. That project used its own factor
+  ranges and its own in-silico calibrated response, analysed in JMP; its numbers
+  are not reproduced here and the two must not be conflated.
+- Not evidence that any particular pH / NaCl / PS80 setting reduces aggregation.
+
+## Why the fit looks near-perfect
+R^2 is ~0.9997 by construction: the data are drawn from exactly the quadratic
+model that is then fitted, with small noise. A comparable R^2 on real
+formulation data would be surprising and should be treated as suspect.
+"""
+
+
 def cmd_demo(out_dir: str, style: str = "acs") -> int:
     """
     Generate & analyze the 15-run Box-Behnken bioprocess benchmark:
-    High-concentration mAb (150 mg/mL IgG1) aggregation (%HMW) as a function of
-    pH (5.2 - 6.8), NaCl Ionic Strength (20 - 150 mM), and Polysorbate 80 (0.01 - 0.09 %w/v).
+    aggregation (%HMW) of a high-concentration mAb formulation as a function of
+    pH (5.2 - 6.8), NaCl ionic strength (20 - 150 mM), and Polysorbate 80 (0.01 - 0.09 %w/v).
+
+    IMPORTANT - the response values are SYNTHETIC. %HMW is computed below from a
+    hard-coded quadratic surface plus Gaussian noise (seed 42). No laboratory
+    measurement is involved. The demo exists to exercise and verify the DoE/RSM,
+    figure and report code paths end to end, not to report an experimental result.
     """
     os.makedirs(out_dir, exist_ok=True)
     factors = [
@@ -41,7 +88,10 @@ def cmd_demo(out_dir: str, style: str = "acs") -> int:
     x2 = df["NaCl_coded"].to_numpy()
     x3 = df["PS80_coded"].to_numpy()
 
-    # Physical mechanistic quadratic surface (Lumry-Eyring + DLVO charge shielding + interfacial saturation)
+    # SYNTHETIC response. The coefficients below are chosen by hand so that the
+    # surface is shaped like a plausible aggregation response (monotone in PS80,
+    # pH x NaCl electrostatic-shielding interaction, curvature in all three
+    # factors). They are NOT fitted to, or derived from, any measured data set.
     hmw = (
         1.12
         + 0.45 * x1
@@ -79,12 +129,16 @@ def cmd_demo(out_dir: str, style: str = "acs") -> int:
             ensure_ascii=False,
         )
 
+    with open(os.path.join(out_dir, "DATA_PROVENANCE.md"), "w", encoding="utf-8") as f:
+        f.write(DEMO_PROVENANCE_LONG)
+
     figs = plot_rsm_suite(res, factors, out_dir=out_dir, style=style, cqa_threshold=1.5)
     rep = generate_rsm_reports(
         res,
         factors,
         out_dir=out_dir,
-        title="QbD Response Surface Optimization: High-Concentration mAb Aggregation (%HMW)",
+        title="QbD Response Surface Optimization on a Synthetic mAb Aggregation (%HMW) Data Set",
+        data_provenance=DEMO_PROVENANCE_SHORT,
     )
     print(f"[SciForge] Demo completed in: {out_dir}")
     print(f"  R^2 = {res.r2:.4f} | Adj R^2 = {res.adj_r2:.4f} | Pred R^2 = {res.pred_r2:.4f}")
