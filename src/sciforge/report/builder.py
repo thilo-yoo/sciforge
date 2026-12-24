@@ -75,11 +75,18 @@ def generate_rsm_reports(
         coef_rows.append(f"  [{r.Term}], [{r.Estimate:.4f}], [{r.StdError:.4f}], [{r.tRatio:.2f}], [{r.pValue:.4f}], [{r.LogWorth:.2f}],")
     coef_table_body = "\n".join(coef_rows)
 
+    prov_typ = (
+        f"\n#block(fill: rgb(\"#fff4e5\"), inset: 8pt, radius: 3pt, width: 100%)[\n"
+        f"  *Data provenance.* {data_provenance}\n]\n"
+        if data_provenance
+        else ""
+    )
+
     typ_src = f"""#set page(paper: "a4", margin: (x: 1.8cm, y: 2.0cm))
 #set text(font: ("Apple SD Gothic Neo", "Helvetica Neue", "Arial"), size: 10pt)
 
 = {title}
-
+{prov_typ}
 == 1. Executive Summary & Optimal Design Space
 - *Response Variable*: `{result.response_name}`
 - *Goodness-of-Fit*: $R^2 = {result.r2:.4f}$, $R^2_("adj") = {result.adj_r2:.4f}$, $R^2_("pred") = {result.pred_r2:.4f}$, $"RMSE" = {result.rmse:.4f}$
