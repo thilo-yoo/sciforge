@@ -1,20 +1,16 @@
-# 🧪 SciForge — Bioprocess QbD/DoE Optimization, 600-DPI Journal Figure Synthesis & Korean HWP Automation
+# SciForge
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1B4F72?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![DoE / QbD](https://img.shields.io/badge/QbD_%26_RSM-Box--Behnken_%7C_CCD-0284C7?style=for-the-badge)](https://github.com/thilo-yoo/sciforge)
-[![Figures](https://img.shields.io/badge/Figures-ACS_%7C_Nature_600_DPI-10B981?style=for-the-badge)](https://github.com/thilo-yoo/sciforge)
-[![HWP Engine](https://img.shields.io/badge/Korean_Docs-HWP_v5.0_%26_HWPX-6B4C9A?style=for-the-badge)](https://github.com/thilo-yoo/sciforge)
+Design-of-experiments analysis, publication-size figures, and filling Korean HWP
+forms — as a Python package and a command-line tool.
 
-**SciForge** is a zero-runtime-cost Python engineering suite designed for **chemical & bioprocess engineering research**, **statistical Quality-by-Design (QbD) optimization**, **publication-ready scientific figure synthesis**, and **native Korean HWP/HWPX document automation**.
+Everything runs locally. There are no API keys, no paid services and no LLM
+anywhere in the runtime: the solvers, the F-tests, the plots and the HWP binary
+patcher are ordinary deterministic code.
 
-> **Design Philosophy**: *Zero external LLM runtime dependency.* Every mathematical solver, statistical F-test, 600-DPI vector/raster plot, and binary HWP stream patcher runs deterministically on local hardware or free GitHub Actions runners.
-
----
-
-## 📊 Output Gallery — RSM pipeline on a **synthetic** mAb aggregation (`%HMW`) data set
+## Output gallery — RSM pipeline on a **synthetic** aggregation (`%HMW`) data set
 
 > **Data provenance — read before citing anything below.**
-> The `%HMW` response in this example is **synthetic**: it is generated inside
+> The `%HMW` response here is **synthetic**: it is generated inside
 > `sciforge.cli.cmd_demo` from a hard-coded quadratic surface plus `N(0, 0.045)`
 > noise (`numpy.default_rng(42)`). There is no experiment, no instrument and no
 > measured sample behind these numbers. The example exists to exercise the
@@ -24,34 +20,35 @@
 > coursework/Co-op QbD study (different factor ranges, separate analysis in JMP).
 > Full statement: [`examples/mab_qbd_demo/DATA_PROVENANCE.md`](examples/mab_qbd_demo/DATA_PROVENANCE.md).
 
-Generated with a single command (`sciforge demo -o examples/mab_qbd_demo --style acs`) on a 15-run, 3-factor **Box-Behnken Design (BBD)** over **pH (5.2–6.8)**, **NaCl ionic strength (20–150 mM)** and **Polysorbate 80 (0.01–0.09 %w/v)**:
+One command (`sciforge demo -o examples/mab_qbd_demo --style acs`) over a 15-run,
+3-factor Box-Behnken design in pH (5.2–6.8), NaCl (20–150 mM) and Polysorbate 80
+(0.01–0.09 %w/v):
 
-| 1. Effect Significance Pareto (`LogWorth`) | 2. Design Space Contour (`pH × NaCl`) |
+| Effect significance (LogWorth) | Design space contour (pH × NaCl) |
 | :---: | :---: |
-| ![Pareto LogWorth](docs/assets/fig1_pareto_logworth.png) | ![QbD Contour](docs/assets/fig3_qbd_contour_design_space.png) |
-| **3. Parity & Residual Diagnostics** | **4. 3D Response Surface Mesh** |
-| ![Parity & Residuals](docs/assets/fig2_parity_residuals.png) | ![3D Response Surface](docs/assets/fig4_3d_response_surface.png) |
+| ![Pareto LogWorth](docs/assets/fig1_pareto_logworth.png) | ![Design space contour](docs/assets/fig3_qbd_contour_design_space.png) |
+| **Parity and residual diagnostics** | **3D response surface** |
+| ![Parity and residuals](docs/assets/fig2_parity_residuals.png) | ![3D response surface](docs/assets/fig4_3d_response_surface.png) |
 
-Fit statistics for that run, as emitted by the code (`examples/mab_qbd_demo/fit_stats.json`):
-`R² = 0.9997`, `Adj R² = 0.9992`, `Pred R² = 0.9963`, `RMSE = 0.0302`, lack-of-fit `p = 0.3558`.
-An R² this high is an artifact of fitting the same quadratic form the data were drawn from;
-on real formulation data it would be a reason for suspicion, not a selling point.
+Fit statistics for that run, as the code emits them
+(`examples/mab_qbd_demo/fit_stats.json`): `R² = 0.9997`, `Adj R² = 0.9992`,
+`Pred R² = 0.9963`, `RMSE = 0.0302`, lack-of-fit `p = 0.3558`.
 
----
+An R² this high is an artifact of fitting the same quadratic form the data were
+drawn from. On real formulation data it would be a reason for suspicion, not a
+selling point.
 
-## 🚀 Core Modules & Capabilities
+## Modules
 
-| Module | Path | Key Engineering Features |
+| Module | Path | What it does |
 | :--- | :--- | :--- |
-| **`sciforge.doe`** | `src/sciforge/doe/` | • Exact **Box-Behnken (BBD)** & **Central Composite (CCD)** matrix generation with coded/real scaling<br>• Full 2nd-order Response Surface OLS, Hat-matrix Leave-One-Out **PRESS / $R^2_{\text{pred}}$**, **Pure-Error / Lack-of-Fit** ANOVA, **LogWorth ($-\log_{10} p$)**, and L-BFGS-B constrained Design Space optimum solver |
-| **`sciforge.fig`** | `src/sciforge/fig/` | • **ACS** & **Nature** journal style sheets (`600 DPI` PNG + editable Type-42 font vector PDF & SVG)<br>• Automated 4-panel publication suite: Pareto LogWorth, 1:1 Parity & Residuals, 2D QbD Contour with CQA boundary, 3D Response Surface |
-| **`sciforge.hwp`** | `src/sciforge/hwp/` | • Direct binary manipulation of Korean **HWP v5.0 (`olefile` + raw `DEFLATE` stream)** and **HWPX (`OWPML XML`)**<br>• Preserves complex table geometry and character shapes (`HWPTAG_CHAR_SHAPE`) while stripping stale line-segmentation caches (`HWPTAG_PARA_LINE_SEG`) |
-| **`sciforge.report`** | `src/sciforge/report/` | • One-click compilation of ANOVA tables, parameter estimates, and 600-DPI figures into **Markdown** and **Typst (`.typ` → `.pdf`)** technical reports |
-| **`sciforge.radar`** | `src/sciforge/radar/` | • Autonomous scholarship, datathon, R&D internship, and engineering competition scanner (`SSU:catch` & public feeds) |
+| `sciforge.doe` | `src/sciforge/doe/` | Box-Behnken and central composite designs with coded/real scaling. Second-order response-surface OLS, hat-matrix leave-one-out PRESS and $R^2_{\text{pred}}$, pure-error / lack-of-fit ANOVA, LogWorth ($-\log_{10} p$), and an L-BFGS-B constrained search for the optimum. |
+| `sciforge.fig` | `src/sciforge/fig/` | ACS and Nature style sheets, 600-DPI PNG plus editable Type-42 vector PDF and SVG. Four-panel suite: Pareto LogWorth, parity and residuals, 2D contour with the CQA boundary, 3D surface. |
+| `sciforge.hwp` | `src/sciforge/hwp/` | Writes into Korean HWP v5.0 (`olefile` + raw DEFLATE streams) and HWPX (OWPML XML) forms without Hancom Office. Keeps table geometry and character shapes; drops stale line-segmentation caches so the file re-lays out on open. |
+| `sciforge.report` | `src/sciforge/report/` | ANOVA tables, parameter estimates and figures into a Markdown or Typst report. Takes a `data_provenance` string and prints it under the title, so a report cannot leave the machine without saying where its numbers came from. |
+| `sciforge.radar` | `src/sciforge/radar/` | Keyword scanner for scholarship, datathon, internship and competition notices on the public SSU:catch board. Standard-library `urllib`; run it from cron or launchd. |
 
----
-
-## ⚡ Quick Start
+## Quick start
 
 ```bash
 # 1. Install in editable mode
@@ -61,56 +58,47 @@ pip install -e ".[dev]"
 #    and generate the 600-DPI figures + Typst report
 sciforge demo -o examples/mab_qbd_demo --style acs
 
-# 3. Inspect paragraph records & character shapes inside an official Korean .hwp form
+# 3. Inspect paragraph records and character shapes inside a Korean .hwp form
 sciforge hwp-inspect path/to/official_form.hwp
 
-# 4. Scan the public SSU:catch notice board for scholarships, datathons, internships
+# 4. Scan the public SSU:catch notice board
 sciforge radar -o examples/live_opportunities.md
 
-# 5. Run verification test suite
+# 5. Run the tests
 pytest -v
 ```
 
----
-
-## 📂 Repository Architecture
+## Layout
 
 ```text
 sciforge/
-├── CLAUDE.md                   # Autonomous coding & zero-runtime-cost engineering rules
-├── TASKS.md                    # Gated development backlog with T1–T8 acceptance criteria
-├── pyproject.toml              # Modern PEP 621 package configuration
+├── CLAUDE.md                   # Coding rules for agent-assisted work on this repo
+├── TASKS.md                    # Backlog with T1–T8 acceptance criteria
+├── pyproject.toml
 ├── src/sciforge/
-│   ├── cli.py                  # Unified CLI entry point (`sciforge`)
+│   ├── cli.py                  # `sciforge` entry point
 │   ├── doe/
-│   │   ├── design.py           # Box-Behnken (BBD) & Central Composite (CCD) generators
-│   │   └── analyze.py          # Quadratic RSM, ANOVA, Lack-of-Fit, PRESS, L-BFGS-B optimizer
-│   ├── fig/
-│   │   └── plots.py            # ACS/Nature 600-DPI & vector PDF/SVG figure synthesis
-│   ├── hwp/
-│   │   └── patcher.py          # HWP v5.0 binary OLE/zlib & HWPX XML patcher
-│   ├── radar/
-│   │   └── scanner.py          # Keyword scanner for the public SSU:catch notice board
-│   └── report/
-│       └── builder.py          # Markdown & Typst academic report compiler
-└── tests/
-    └── test_sciforge.py        # Mathematical & artifact verification test suite
+│   │   ├── design.py           # Box-Behnken and central composite generators
+│   │   └── analyze.py          # Quadratic RSM, ANOVA, lack-of-fit, PRESS, optimum
+│   ├── fig/plots.py            # 600-DPI raster and vector figures
+│   ├── hwp/patcher.py          # HWP v5.0 binary and HWPX XML patcher
+│   ├── radar/scanner.py        # SSU:catch notice scanner
+│   └── report/builder.py       # Markdown and Typst reports
+└── tests/test_sciforge.py
 ```
 
----
-
-## ✅ Verification status
+## Verification status
 
 Stated plainly so that nothing here is taken for more than it is.
 
 | Area | State | Evidence |
 | :--- | :--- | :--- |
-| BBD / CCD matrix generation | **Tested** — run counts, coded means, coded levels | `tests/test_sciforge.py::test_t1_bbd_and_ccd_matrix_exactness` |
+| BBD / CCD generation | **Tested** — run counts, coded means, coded levels | `tests/test_sciforge.py::test_t1_bbd_and_ccd_matrix_exactness` |
 | Quadratic RSM solver | **Tested** — recovers 10 known coefficients to `atol=1e-3` on noise-free data | `test_t2_exact_quadratic_recovery_and_anova` |
-| Demo end-to-end + figure artifacts | **Tested** — all 11 expected files produced, non-trivial size | `test_t4_and_t7_e2e_demo_and_600dpi_figures` |
-| HWP v5.0 / HWPX patcher | **Not covered by tests.** Used successfully on specific Korean university forms, verified by opening the result in Hancom Office by hand. Record-level edits can corrupt an unfamiliar form — always keep the original and check the output visually. | — |
+| Demo end-to-end and figure artifacts | **Tested** — all 11 expected files produced, non-trivial size | `test_t4_and_t7_e2e_demo_and_600dpi_figures` |
+| HWP v5.0 / HWPX patcher | **Not covered by tests.** Used on specific Korean university forms and checked by opening the result in Hancom Office by hand. Record-level edits can corrupt an unfamiliar form — keep the original and look at the output. | — |
 | `radar` scanner | **Not covered by tests.** It parses one site's HTML with a regex and will break whenever that markup changes. | — |
-| Typst → PDF | Requires a local `typst` binary; the test suite only checks that the `.typ` source is written. | — |
+| Typst → PDF | Needs a local `typst` binary; the tests only check that the `.typ` source is written. | — |
 
 Current suite: **3 tests, all passing** (`python -m pytest -q`).
 
@@ -122,14 +110,13 @@ coefficient sits at exactly -0.30175, so that 1e-13 is enough to flip its
 4-decimal rendering between `-0.3017` and `-0.3018` in the report tables. Compare
 such artifacts with a numeric tolerance, not with `diff`.
 
-## 📄 License and reuse
+## License and reuse
 
-Code in `src/` and `tests/` is released under the MIT License — see [`LICENSE`](LICENSE).
-The example outputs under `examples/` are synthetic, as described above; reuse them
-as fixtures, not as data.
+Code in `src/` and `tests/` is MIT — see [`LICENSE`](LICENSE). The example outputs
+under `examples/` are synthetic, as described above; reuse them as fixtures, not
+as data.
 
-## 👤 Author
+## Author
 
-**Thilo Yoo (Byeongcheol Yoo)**  
-*Department of Chemical Engineering, Soongsil University*  
-- **GitHub**: [@thilo-yoo](https://github.com/thilo-yoo) · **IDSX Research Portal**: [thilo-yoo.github.io/idsx-lab](https://thilo-yoo.github.io/idsx-lab/)
+Thilo Yoo (유병철) — Department of Chemical Engineering, Soongsil University.
+[github.com/thilo-yoo](https://github.com/thilo-yoo)
